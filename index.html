@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ميدان الذهن</title>
+<meta name="claude:search" content="An Arabic brain gym page. The visitor plays short memory, focus and alertness drills (reverse digits, grid memory, Stroop, 2-back, go/no-go, mental arithmetic), takes a 20-minute general ability profile (reasoning, language, memory, focus, arithmetic) or a 20-question reasoning test, tracks scores over time, and converts an IQ score to a percentile on a bell curve. Wine-coloured band with a live pattern puzzle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#6a1136">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0a11);--ink:light-dark(#2a0c18,#fbe9ec);--soft:light-dark(#fae3e6,#33121f);--mut:light-dark(#7a4d5c,#cda3b0);--line:light-dark(#e6c3ca,#57283a);--wine:light-dark(#6a1136,#4b0c27);--key:light-dark(#6a1136,#ffc933);--keyt:light-dark(#fff,#2a0c18);--sun:#ffc933}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alexandria,Tahoma,sans-serif;line-height:1.3;margin:0 0 8px}h1{font-size:clamp(30px,6vw,46px);font-weight:800}h2{font-size:clamp(23px,4vw,30px)}h3{font-size:18px}
+p{margin:0 0 12px;max-width:64ch}a{color:inherit}.mut{color:var(--mut);font-size:14px}[hidden]{display:none!important}
+.band{padding:28px max(16px,calc((100vw - 1080px)/2))}.wine{background:var(--wine);color:#fff}.soft{background:var(--soft)}
+button,input,select{font:inherit;font-size:16px;color:inherit;min-height:46px;border-radius:10px}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.go{background:var(--key);color:var(--keyt);font-weight:600;padding:0 22px}.wine .go{background:var(--sun);color:#2a0c18}
+.alt{border:1.5px solid currentColor;padding:0 18px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select{background:var(--bg);border:1.5px solid var(--line);padding:0 12px}
+svg{display:block;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+nav{display:flex;gap:4px;margin-top:4px}nav a{flex:1;max-width:130px;text-align:center;padding:10px 4px;text-decoration:none;font-weight:600;font-size:15px;border-bottom:4px solid transparent}nav a[aria-current]{border-color:var(--sun)}
+.hero{display:grid;gap:22px}@media(min-width:760px){.hero{grid-template-columns:1fr 1fr;align-items:center}}
+.mx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:300px;margin:0 auto;width:100%}.mx div{background:#fff;color:#4b0c27;border-radius:8px;aspect-ratio:1;display:grid;place-items:center}.mx .q{background:var(--sun);font:800 34px Alexandria,sans-serif}
+.op{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:14px auto}.op.n4{grid-template-columns:repeat(2,1fr)}.op.tx{grid-template-columns:1fr;max-width:520px}
+.op button{background:#fff;color:#4b0c27;border:3px solid #d9aab5;padding:4px;font-weight:600}.op svg{max-width:84px;margin:auto}.op.tx button{padding:8px 14px;text-align:start}
+.op .sel{border-color:#6a1136;background:#ffe9a6}.op .ok{border-color:#157a4a;background:#d8f5e4}.op .no{border-color:#c22a1c;background:#ffdcd6}
+.wine .op button{border-color:transparent}.wine .op .ok{border-color:#39d98a}.wine .op .no{border-color:#ff7a66}
+</style>
+<header class="wine band" style="padding-bottom:0;padding-top:16px"><nav aria-label="الأقسام"><a href="#train">تدريب</a><a href="#test">اختبار</a><a href="#log">سجلي</a><a href="#iq">رقم IQ</a></nav></header>
+
+<main id="train">
+<section class="wine band hero"><div><h1>ميدان الذهن</h1><p>ثلاثة تمارين قصيرة كل يوم: ذاكرة وتركيز ونباهة. وهذا لغز للإحماء: أي شكل يكمل المربع الناقص؟</p><p id="wMsg" role="status"></p><button class="alt" id="wNext">لغز ثاني</button></div><div id="warm"></div></section>
+<style>
+.ex{display:grid;gap:10px;margin:14px 0 26px}@media(min-width:760px){.ex{grid-template-columns:repeat(3,1fr)}}
+.ex button{display:grid;grid-template-columns:1fr auto;gap:0 12px;text-align:start;padding:14px 16px;background:var(--soft);align-content:start}.ex b{font:700 18px Alexandria,sans-serif}.ex span{grid-column:1/-1;font-size:14px;color:var(--mut)}.ex i{font-style:normal;font-weight:600;font-size:14px}
+</style>
+<section class="band"><h2>جلسة اليوم</h2><p class="mut">حوالي 6 دقائق. تتبدل التمارين يوميًا.</p><div class="ex" id="exA"></div><h3>تمارين إضافية</h3><div class="ex" id="exB" style="margin-bottom:0"></div></section>
+<section class="band soft"><h2>تحدي اليوم بدون ذكاء اصطناعي</h2><p id="chT" style="font-size:20px;font-weight:600"></p><div class="row"><button class="go" id="chB"></button></div><p class="mut" style="margin-top:14px">القاعدة: جاوب بنفسك أول، وبعدها اسأل الأداة وقارن. التمرين على نفس المهارة اللي تخاف تفقدها أنفع من أي لعبة.</p></section>
+</main>
+
+<main id="test" hidden>
+<section class="band" id="tIntro"><h2>المقياس العام لقدراتك</h2><p>جلسة واحدة حوالي 20 دقيقة تقيس خمس قدرات: الاستدلال، واللغة، والذاكرة، والتركيز، والحساب السريع. تطلع منها بصورة واحدة توضح الأقوى والأضعف عندك.</p><p class="mut">أكملها في جلسة واحدة. الخروج في النص يلغي النتيجة العامة.</p><button class="go" id="gGo">ابدأ المقياس العام</button><p id="gLast" class="mut" style="margin-top:14px"></p><h2 style="margin-top:34px">اختبار الاستدلال وحده</h2><p>20 سؤالًا في 20 دقيقة: أنماط بصرية، تسلسل أرقام، تدوير أشكال، ومنطق. معظم الأسئلة تتولد من جديد كل مرة.</p><p><b>النتيجة ليست رقم IQ.</b> الاختبار غير مقنّن على عينة من الناس، فيعطيك درجة من 20 ونقاط قوتك وضعفك، وتقارن نفسك بنفسك.</p><p class="mut">اختبره وأنت مرتاح، بدون ورقة ولا آلة حاسبة ولا مساعدة.</p><button class="alt" id="tGo">ابدأ الاختبار</button><p id="tLast" class="mut" style="margin-top:14px"></p></section>
+<style>.dots{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 18px}.dots button{width:30px;min-height:34px;border-radius:6px;background:var(--soft);font-size:13px;padding:0}.dots .d{background:var(--key);color:var(--keyt)}.dots .c{outline:3px solid var(--sun)}
+.seq{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font:700 22px Alexandria,sans-serif}.seq span{background:var(--soft);border-radius:8px;padding:10px 13px}
+.bar{display:grid;grid-template-columns:110px 1fr 48px;gap:10px;align-items:center;margin:8px 0}.bar div{height:20px;background:var(--soft);border-radius:4px;overflow:hidden}.bar div i{display:block;height:100%;background:var(--key)}
+.rev{border-top:1px solid var(--line);padding:18px 0}.big{font:800 clamp(44px,12vw,76px)/1.15 Alexandria,sans-serif}</style>
+<section class="band" id="tRun" hidden><div class="row" style="justify-content:space-between"><b id="tN"></b><b id="tT" dir="ltr"></b></div><div class="dots" id="tD"></div><div id="tQ"></div><div class="row" style="justify-content:center;margin-top:18px"><button class="alt" id="tP">السابق</button><button class="go" id="tX">التالي</button><button class="alt" id="tE">إنهاء</button></div><p id="tW" role="status" style="text-align:center;margin:12px auto"></p></section>
+<section class="band" id="tRes" hidden></section>
+</main>
+
+<main id="log" hidden><style>.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;max-width:560px;margin:10px 0 26px}.days i{aspect-ratio:1;border-radius:4px;background:var(--soft)}.days .y{background:var(--key)}
+.lg{display:grid;gap:14px}@media(min-width:760px){.lg{grid-template-columns:1fr 1fr}}.lg article{background:var(--soft);border-radius:10px;padding:16px}.lg svg{height:76px}.ls{list-style:none;padding:0;margin:8px 0}.ls li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0}.ls button{font-size:14px;padding:0 10px;text-decoration:underline}</style>
+<section class="band"><h2>سجلي</h2><p id="lS"></p><div class="days" id="lD" aria-hidden="true"></div><div class="lg" id="lG"></div></section><section class="band soft"><h3>آخر النتائج</h3><ul class="ls" id="lL"></ul><button class="alt" id="undo" hidden>تراجع عن الحذف</button><p class="mut" id="sync"></p><div class="row"><button class="alt" id="bkO">نزّل نسخة من نتائجي</button><button class="alt" id="bkI">استرجع نسخة</button><input type="file" id="bkF" accept=".json,application/json" hidden></div><p id="bkM" role="status" style="margin-top:10px"></p></section></main>
+
+<main id="iq" hidden>
+<section class="wine band"><h2>وش يعني رقم الـIQ؟</h2><p>الرقم ترتيب بين الناس، وليس كمية ذكاء. المتوسط 100، وحوالي ثلثي الناس بين 85 و115.</p><svg id="bell" role="img" aria-label="منحنى توزيع درجات الذكاء" style="height:190px;direction:ltr"></svg>
+<div class="row" style="margin-top:14px"><label for="qV">درجتك</label><input id="qV" type="number" inputmode="numeric" value="100" min="40" max="200" style="width:96px;color:var(--ink)"><label for="qS">المقياس</label><select id="qS" style="color:var(--ink)"><option value="15">انحراف 15 (وكسلر)</option><option value="16">انحراف 16</option><option value="24">انحراف 24 (كاتل)</option></select></div><p id="qO" role="status" style="font-size:19px;font-weight:600;margin-top:12px"></p></section>
+<section class="band"><h2>كيف تعرف رقمك</h2>
+<h3>الرقم المعتمد: مقياس وكسلر للبالغين (WAIS)</h3><p>جلسة فردية مع أخصائي نفسي مرخّص، للأعمار من 16 إلى 90. تطلع منها بدرجة كلية ودرجات فرعية تشمل الذاكرة العاملة وسرعة المعالجة.</p><p><b>اسأل قبل الحجز:</b> أي إصدار تستخدمون؟ على معايير أي بلد تُحسب الدرجة؟ هل أستلم تقريرًا مكتوبًا؟ وكم التكلفة كاملة؟</p>
+<h3>تقدير مجاني: تحدي منسا</h3><p>35 لغزًا بصريًا في 25 دقيقة. منسا نفسها تقول إنه للترفيه، فخذه كمؤشر فقط. الواجهة بالإنجليزي، ولا يقيس الدرجات تحت 100. <a href="https://www.mensa.org/mensa-iq-challenge/">افتح تحدي منسا</a></p>
+<h3>سجّل نتيجتك</h3><div class="row"><select id="sK" aria-label="مصدر النتيجة"><option value="0">تحدي منسا</option><option value="1">وكسلر عند أخصائي</option><option value="2">اختبار آخر</option></select><button class="go" id="sB">احفظ الدرجة المكتوبة فوق</button></div><p id="sM" role="status"></p></section>
+<section class="band soft"><h2>هل التمارين ترفع الـIQ؟</h2><p>غالبًا لا. المراجعات العلمية تجد أنك تتحسن في التمرين نفسه وما يشبهه، ولا ينتقل التحسن بوضوح إلى الذكاء العام. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4968033">مراجعة 2016</a></p><p>فائدتها هنا: عادة تركيز يومية، وقياس لنفسك عبر الوقت. أما مهارات الكتابة والحساب والتحليل فتحافظ عليها بممارستها هي، ولهذا وُضع تحدي اليوم.</p></section>
+</main>
+
+<main id="play" hidden><style>#stage{min-height:340px;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;grid-template-columns:minmax(0,1fr)}.pad{display:grid;grid-template-columns:repeat(3,76px);gap:8px;direction:ltr}.pad button{background:var(--soft);font-weight:600;font-size:20px;min-height:54px}.cor{display:grid;grid-template-columns:repeat(4,min(19vw,76px));gap:8px}.cor button{background:var(--soft);aspect-ratio:1}.cor .on{background:var(--sun)}.hit{width:min(86vw,360px);min-height:190px;background:var(--soft);display:grid;place-items:center;font-size:18px}.st{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(86vw,340px)}.st button{border:1.5px solid var(--line);min-height:58px;font-weight:600}.ink{background:#fff;border-radius:10px;padding:18px 44px;font:800 46px/1.4 Alexandria,sans-serif}.ans{font:700 34px Alexandria,sans-serif;min-height:52px;direction:ltr}</style>
+<section class="band"><div class="row" style="justify-content:space-between"><h2 id="pN" style="margin:0"></h2><button class="alt" id="pX">خروج</button></div><p id="pS" class="mut" role="status" style="margin-top:8px"></p><div id="stage"></div></section></main>
+
+<script>{
+const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()},today=()=>day(Date.now());
+const dayN=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const num=x=>Number.isFinite(+x)?+x:0;
+
+/* storage */
+let rows=[],db=null,uid=null,gone=null;const KEY='midan1';
+try{rows=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(rows))}catch{}};
+const push=async r=>{if(!db)return;try{const{s,...d}=r;await db.doc('data/users/'+uid+'/'+r.id).set(d);r.s=1;keep()}catch{}};
+const add=(k,v,x={})=>{const r={id:Date.now().toString(36)+R(1e6).toString(36),k,v,t:Date.now(),...x};rows.push(r);keep();push(r);draw()};
+const sync=async()=>{try{if(!window.claude?.use)throw 0;const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)throw 0;uid=await u.id();if(!uid)throw 0;
+const s=await d.collection('data/users/'+uid).get();if(s.metadata?.fromCache)throw 0;db=d;
+const m=new Map(s.docs.map(x=>[x.id,{...x.data(),id:x.id,s:1}]));const loc=rows.filter(r=>!r.s&&!m.has(r.id));rows=[...m.values(),...loc].sort((a,b)=>a.t-b.t);keep();draw();for(const r of loc)await push(r);$('sync').textContent='نتائجك محفوظة في حسابك وخاصة بك.'}catch{$('sync').textContent='النتائج محفوظة على هذا الجهاز فقط.'}};
+
+/* puzzle drawing */
+const SH={c:'<circle r="1"/>',s:'<rect x="-.88" y="-.88" width="1.76" height="1.76"/>',t:'<path d="M0-1 1 .8H-1z"/>',d:'<path d="M0-1.15 1 0 0 1.15-1 0z"/>',h:'<path d="M-.5-.9H.5L1 0 .5.9H-.5L-1 0z"/>'};
+const POS=[[[30,30,16]],[[17,30,10.5],[43,30,10.5]],[[30,17,10],[17,42,10],[43,42,10]]];
+const svg=(b,v='0 0 60 60')=>`<svg viewBox="${v}" aria-hidden="true">${b}</svg>`;
+const cell=c=>svg(POS[c.n-1].map(([x,y,r])=>`<g transform="translate(${x} ${y}) scale(${r})" fill="currentColor" fill-opacity="${[0,.35,1][c.f]}" stroke="currentColor" stroke-width="${2.4/r}">${SH[c.s]}</g>`).join(''));
+const flag=a=>svg(`<g transform="rotate(${a} 30 30)"><path d="M30 50V10L48 20 30 28" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></g>`);
+const SEG=['M10 10H50','M50 10V50','M10 50H50','M10 10V50','M10 10 50 50','M50 10 10 50','M30 10V50','M10 30H50'];
+const segs=m=>svg(`<g stroke="currentColor" stroke-width="5" stroke-linecap="round">${SEG.filter((_,i)=>m>>i&1).map(d=>`<path d="${d}"/>`).join('')}</g>`);
+const grid=c=>`<div class="mx">${c.map((x,i)=>i==8?'<div class="q">؟</div>':`<div>${x}</div>`).join('')}</div>`;
+const item=(type,q,ans,wrong,why,cls='')=>{const o=shuf([[ans,1],...wrong.map(w=>[w,0])]);return{type,q,o:o.map(x=>x[0]),a:o.findIndex(x=>x[1]),why,cls}};
+const ASK='<p style="text-align:center;margin:0 auto 12px">أي شكل يكمل المربع الناقص؟</p>';
+function matrix(l){
+ if(l=='r'){const a=R(8)*45,dr=pick([45,90,135]),dc=pick([45,90,-45]),f=(i,j)=>a+i*dr+j*dc,n=x=>((x%360)+360)%360,c=[...Array(9)].map((_,k)=>flag(f(k/3|0,k%3))),A=n(f(2,2));
+  return item('أنماط',ASK+grid(c),flag(A),shuf([45,90,135,180,225,270,315]).slice(0,5).map(d=>flag(n(A+d))),`العلم يدور ${Math.abs(dc)}° مع كل خطوة أفقية و${dr}° مع كل صف.`)}
+ if(l=='x'){const bits=m=>m.toString(2).split('1').length-1,mk=()=>{let a,b;do{a=R(256);b=R(256)}while(bits(a)<2||bits(a)>4||bits(b)<2||bits(b)>4||!(a&b)||bits(a^b)<2);return[a,b,a^b]};
+  const r=[mk(),mk(),mk()],[a,b,A]=r[2],w=[...new Set([a|b,a&b,a,b,...shuf([0,1,2,3,4,5,6,7]).map(i=>A^(1<<i))])].filter(x=>x!=A&&x).slice(0,5);
+  return item('أنماط',ASK+grid(r.flat().map(segs)),segs(A),w.map(segs),'في كل صف: ركّب الشكلين الأولين. الخط المشترك بينهما يختفي، والخط الموجود في واحد فقط يبقى.')}
+ const S=shuf(Object.keys(SH)).slice(0,3),D={s:S,n:shuf([1,2,3]),f:shuf([0,1,2])},NM={s:'الشكل',n:'العدد',f:'التعبئة'};
+ const L=[[(i,j)=>(i+j)%3,'يظهر بأنواعه الثلاثة مرة في كل صف وعمود'],[(i,j)=>(i+2*j)%3,'يظهر بأنواعه الثلاثة مرة في كل صف وعمود'],[i=>i,'ثابت في الصف'],[(i,j)=>j,'ثابت في العمود']];
+ const v=shuf(['s','n','f']).slice(0,l),ru=[pick(L.slice(0,2)),...shuf(L)],rule={};v.forEach((k,i)=>rule[k]=ru[i]);const cst={s:S[0],n:1,f:R(3)};
+ const at=(i,j)=>{const o={};for(const k of 'snf')o[k]=rule[k]?D[k][rule[k][0](i,j)]:cst[k];return o},A=at(2,2),all=[];
+ for(const s of S)for(const n of[1,2,3])for(const f of[0,1,2]){const d=(s!=A.s)+(n!=A.n)+(f!=A.f);if(d)all.push([d,{s,n,f}])}
+ const g=d=>shuf(all.filter(x=>x[0]==d)).map(x=>x[1]);
+ return item('أنماط',ASK+grid([...Array(9)].map((_,k)=>cell(at(k/3|0,k%3)))),cell(A),[...g(1).slice(0,3),...g(2).slice(0,2)].map(cell),v.map(k=>NM[k]+' '+rule[k][1]).join('، ')+'.')}
+function series(l){let s=[],w,A;
+ if(l==0){const d=2+R(5),e=1+R(4);let x=2+R(9);for(let i=0;i<6;i++){s.push(x);x+=d+e*i}w=`الفرق يزيد ${e} كل مرة.`}
+ if(l==1){const c=pick([-1,1,2,3]);let x=3+R(4);for(let i=0;i<6;i++){s.push(x);x=2*x+c}w=`كل رقم = ضعف السابق ${c>0?'زائد '+c:'ناقص 1'}.`}
+ if(l==2){const a=2+R(8),d=3+R(5),b=30+R(20),e=2+R(4);for(let i=0;i<7;i++)s.push(i%2?b-e*(i>>1):a+d*(i>>1));w=`تسلسلان متداخلان: واحد يزيد ${d} والثاني ينقص ${e}.`}
+ if(l==3){s=[2+R(4),4+R(5)];while(s.length<7)s.push(s.at(-1)+s.at(-2));w='كل رقم = مجموع الرقمين قبله.'}
+ A=s.pop();return item('أرقام',`<p style="text-align:center;margin:0 auto 12px">ما الرقم التالي؟ اقرأ من اليمين.</p><div class="seq">${s.map(x=>`<span>${x}</span>`).join('')}<span>؟</span></div>`,A,shuf([1,-1,2,-2,3,-3,5,-4,10]).map(d=>A+d).filter(x=>x>0).slice(0,5),w)}
+const POLY=[[[1,0],[2,0],[0,1],[1,1],[1,2]],[[0,0],[1,0],[0,1],[1,1],[0,2]],[[0,0],[0,1],[1,1],[1,2],[1,3]],[[1,0],[0,1],[1,1],[1,2],[1,3]],[[0,0],[1,0],[1,1],[1,2],[2,2],[2,3]]];
+const poly=(p,r,m)=>{p=p.map(([x,y])=>{if(m)x=-x;for(let i=0;i<r;i++)[x,y]=[-y,x];return[x,y]});const X=p.map(c=>c[0]),Y=p.map(c=>c[1]),x0=(Math.min(...X)+Math.max(...X)+1)/2,y0=(Math.min(...Y)+Math.max(...Y)+1)/2;return svg(p.map(([x,y])=>`<rect x="${x-x0+2.5}" y="${y-y0+2.5}" width=".94" height=".94" fill="currentColor"/>`).join(''),'0 0 5 5')};
+const spin=p=>item('تدوير',`<p style="text-align:center;margin:0 auto 12px">أي خيار هو نفس الشكل بعد تدويره، بدون قلبه كالمرآة؟</p><div style="width:130px;margin:auto">${poly(p,0)}</div>`,poly(p,1+R(3)),shuf([0,1,2,3]).slice(0,3).map(r=>poly(p,r,1)),'الخيارات الثلاثة الباقية صور مرآة للشكل.','n4');
+const LOG=[['كل المحاسبين منظمون، وبعض المنظمين رسامون. ماذا نستنتج؟','لا يمكن الجزم أن أي محاسب رسام',['بعض المحاسبين رسامون','لا يوجد محاسب رسام','كل الرسامين منظمون'],'الرسامون المنظمون قد يكونون كلهم من غير المحاسبين.'],
+['إذا نزل المطر ابتلت الأرض. الأرض ليست مبتلة. إذن؟','لم ينزل المطر',['نزل المطر ثم جفت','لا يمكن استنتاج شيء','سينزل المطر'],'لو نزل لابتلت، وهي غير مبتلة.'],
+['كوب وغطاؤه بـ11 ريالًا، والكوب أغلى من الغطاء بـ10 ريالات. كم سعر الغطاء؟','نصف ريال',['ريال واحد','ريال ونصف','ريالان'],'0.5 + 10.5 = 11، والفرق 10.'],
+['5 آلات تصنع 5 قطع في 5 دقائق. كم تحتاج 100 آلة لصنع 100 قطعة؟','5 دقائق',['100 دقيقة','20 دقيقة','دقيقة واحدة'],'كل آلة تصنع قطعة في 5 دقائق.'],
+['نبتة تتضاعف مساحتها كل يوم وتغطي البركة في اليوم 30. متى غطت نصفها؟','اليوم 29',['اليوم 15','اليوم 20','اليوم 28'],'قبل آخر تضاعف بيوم.'],
+['سعد أطول من فهد، وفهد أطول من ناصر، وخالد أقصر من ناصر. من ثاني أقصر واحد؟','ناصر',['فهد','خالد','سعد'],'الترتيب: سعد، فهد، ناصر، خالد.'],
+['إذا كان بعد غد الخميس، فأي يوم كان أمس؟','الاثنين',['الأحد','الثلاثاء','الأربعاء'],'اليوم الثلاثاء.'],
+['كم الزاوية الصغرى بين عقربي الساعة عند 3:30؟','75 درجة',['90 درجة','60 درجة','105 درجات'],'عقرب الساعات عند 105° والدقائق عند 180°.'],
+['القاعدة: أي بطاقة على وجهها دائرة يكون ظهرها أحمر. أمامك: دائرة، مربع، أحمر، أزرق. أي بطاقتين تقلب لتختبر القاعدة؟','الدائرة والأزرق',['الدائرة والأحمر','المربع والأحمر','الدائرة والمربع'],'يكسر القاعدة فقط: دائرة ظهرها غير أحمر، أو أزرق وجهه دائرة.'],
+['ثلاثة صناديق: «تفاح»، «برتقال»، «مشكل»، وكل الملصقات خاطئة. سحبت تفاحة من «مشكل». ماذا في صندوق «برتقال»؟','مشكل',['تفاح','برتقال','لا يمكن المعرفة'],'«مشكل» كله تفاح، و«برتقال» ليس برتقالًا، فيبقى المشكل.'],
+['كم مرة تكتب الرقم 9 إذا كتبت الأعداد من 1 إلى 100؟','20',['10','11','19'],'10 في الآحاد و10 في العشرات.'],
+['ذهبت بسرعة 60 كم/س ورجعت من نفس الطريق بسرعة 40. كم متوسط السرعة؟','48 كم/س',['50 كم/س','52 كم/س','45 كم/س'],'لطريق 120 كم: 240 كم في 5 ساعات.'],
+['الصادق يصدق دائمًا والكاذب يكذب دائمًا. قال أحمد: «أنا وبدر كلانا كاذب». من الصادق؟','بدر فقط',['أحمد فقط','كلاهما','لا أحد'],'لو صدق أحمد لناقض نفسه، فهو كاذب، وعبارته خاطئة فبدر صادق.']];
+const logic=x=>item('منطق',`<p style="font-size:19px;font-weight:600;margin:0 auto;max-width:520px">${x[0]}</p>`,x[1],x[2],x[3],'tx');
+const opts=(it,f)=>`<div class="op ${it.cls}">${it.o.map((o,i)=>`<button data-i="${i}" class="${f?f(i):''}" aria-label="${it.cls=='tx'||it.type=='أرقام'?o:'الخيار '+(i+1)}">${o}</button>`).join('')}</div>`;
+
+/* warm-up */
+let wi;const warm=()=>{wi=matrix(pick([1,2,2,3,'r']));$('warm').innerHTML=wi.q.replace(ASK,'')+opts(wi);$('wMsg').textContent=''};
+$('warm').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||!wi||wi.done)return;wi.done=1;const i=+b.dataset.i,B=$('warm').querySelectorAll('[data-i]');B[wi.a].className='ok';if(i!=wi.a)B[i].className='no';$('wMsg').textContent=(i==wi.a?'صحيح. ':'ليست هي. ')+wi.why};$('wNext').onclick=warm;
+
+/* drills */
+const G={digits:{n:'أرقام بالعكس',g:0,d:'شاهد الأرقام ثم اكتبها من الأخير للأول',u:'أرقام',hi:1},corsi:{n:'المربعات المضيئة',g:0,d:'احفظ ترتيب المربعات وكرره',u:'مربعات',hi:1},
+stroop:{n:'لون الحبر',g:1,d:'اختر لون الكتابة وتجاهل معنى الكلمة',u:'مللي ثانية للإجابة الصحيحة',hi:0},nback:{n:'قبل خطوتين',g:1,d:'اضغط إذا تكرر الحرف اللي قبل حرفين',u:'%',hi:1},
+gng:{n:'اضغط أو امسك',g:2,d:'اضغط للدائرة وامسك نفسك عند المربع',u:'مللي ثانية',hi:0},math:{n:'حساب ذهني',g:2,d:'أكبر عدد من المسائل في 60 ثانية',u:'مسألة',hi:1}};
+let run=0,cur=null;const st=$('stage'),say=t=>$('pS').textContent=t;
+const wait=(ms,id)=>new Promise((r,j)=>setTimeout(()=>id==run?r():j(0),ms));
+const tap=(sel,id)=>new Promise(r=>{st.querySelectorAll(sel).forEach(b=>b.onclick=()=>{if(id==run)r(b)})});
+const padH='<div class="ans" id="an"></div><div class="pad">'+[1,2,3,4,5,6,7,8,9,'مسح',0,'تم'].map(x=>`<button data-k="${x}">${x}</button>`).join('')+'</div>';
+const entry=(id,top='')=>new Promise(r=>{st.innerHTML=top+padH;let s='';st.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(id!=run)return;const k=b.dataset.k;if(k=='تم'){if(s)r(s);return}s=k=='مسح'?'':(s+k).slice(0,14);$('an').textContent=s})});
+const stairs=async(id,start,trial)=>{let n=start,best=0,miss=0;while(miss<2&&n<15){say(`الطول ${n} · المحاولات الباقية ${2-miss}`);const ok=await trial(n);if(id!=run)throw 0;st.innerHTML=`<h2>${ok?'صحيح':'خطأ'}</h2>`;await wait(800,id);if(ok){best=n;n++;miss=0}else miss++}return{v:best}};
+const PLAY={
+digits:id=>stairs(id,3,async n=>{let s='';while(s.length<n){const d=''+R(10);if(d!=s.at(-1))s+=d}for(const d of s){st.innerHTML=`<div class="big">${d}</div>`;await wait(800,id);st.innerHTML='<div class="big">&nbsp;</div>';await wait(200,id)}return await entry(id,'<b>اكتبها بالعكس</b>')==[...s].reverse().join('')}),
+corsi:id=>stairs(id,3,async n=>{const s=shuf([...Array(16).keys()]).slice(0,n);st.innerHTML=`<b id="cm">شاهد</b><div class="cor">${'<button aria-label="مربع"></button>'.repeat(16)}</div>`;const b=[...st.querySelectorAll('.cor button')];await wait(600,id);for(const i of s){b[i].className='on';await wait(550,id);b[i].className='';await wait(200,id)}$('cm').textContent='كرر الترتيب';
+ for(const i of s){const x=await tap('.cor button',id);x.className='on';setTimeout(()=>x.className='',180);if(b.indexOf(x)!=i)return false}return true}),
+stroop:async id=>{const C=[['أحمر','#c8102e'],['أزرق','#1257c4'],['أخضر','#0b7a3b'],['برتقالي','#e07000']];let ok=0,t=0;for(let i=0;i<20;i++){say(`${i+1} من 20`);const c=R(4),w=Math.random()<.75?(c+1+R(3))%4:c;st.innerHTML=`<div class="ink" style="color:${C[c][1]}">${C[w][0]}</div><div class="st">${C.map((x,j)=>`<button data-j="${j}">${x[0]}</button>`).join('')}</div>`;const a=performance.now(),b=await tap('[data-j]',id);t+=performance.now()-a;if(+b.dataset.j==c)ok++;st.querySelector('.ink').style.visibility='hidden';await wait(250,id)}return{v:ok?Math.round(t/ok):99999,e:20-ok}},
+nback:async id=>{const L=[...'بجدرسصعفقكلمن'],s=[];for(let i=0;i<24;i++){let c;if(i>1&&Math.random()<.33)c=s[i-2];else do c=pick(L);while(i>1&&c==s[i-2]);s.push(c)}if(!s.some((c,i)=>i>1&&c==s[i-2]))s[10]=s[8];
+ let hit=0,fa=0,T=0;for(let i=0;i<24;i++){say(`${i+1} من 24`);const m=i>1&&s[i]==s[i-2];if(m)T++;let p=0;st.innerHTML=`<div class="big">${s[i]}</div><button class="go" style="min-width:220px;min-height:70px">مطابق</button>`;const b=st.querySelector('button');b.onclick=()=>{if(p)return;p=1;b.textContent=m?'صحيح':'خطأ'};await wait(1700,id);st.querySelector('.big').innerHTML='&nbsp;';await wait(400,id);if(p)m?hit++:fa++}return{v:Math.max(0,Math.round(100*(hit-fa)/T)),e:T-hit+fa}},
+gng:async id=>{const rt=[];let e=0;st.innerHTML='<button class="hit">انتظر</button>';const h=st.querySelector('.hit');h.innerHTML='';for(let i=0;i<30;i++){say(`${i+1} من 30`);await wait(600+R(900),id);const g=Math.random()<.75;let p=0;h.innerHTML=`<svg viewBox="-12 -12 24 24" style="width:120px" fill="${g?'var(--key)':'#e0301e'}">${g?'<circle r="10"/>':'<rect x="-9" y="-9" width="18" height="18"/>'}</svg>`;const a=performance.now();h.onpointerdown=()=>{if(!p)p=performance.now()-a};h.onkeydown=x=>{if(x.key==' '||x.key=='Enter')h.onpointerdown()};await wait(750,id);h.innerHTML='';h.onpointerdown=h.onkeydown=null;if(g)p?rt.push(p):e++;else if(p)e++}rt.sort((a,b)=>a-b);const m=rt.length?rt[rt.length>>1]:750;return{v:Math.round(m+50*e),e}},
+math:async id=>{let ok=0,e=0;const end=Date.now()+6e4,tk=setInterval(()=>{if(id!=run)return clearInterval(tk);say(`باقي ${Math.max(0,Math.ceil((end-Date.now())/1000))} ثانية · صحيح ${ok}`)},200);const loop=(async()=>{while(Date.now()<end){let a,b,o=pick(['+','−','×']),r;if(o=='×'){a=3+R(10);b=3+R(7);r=a*b}else{a=14+R(70);b=6+R(40);if(o=='−'&&b>a)[a,b]=[b,a];r=o=='+'?a+b:a-b}const x=await entry(id,`<div class="big" dir="ltr" style="font-size:44px">${a} ${o} ${b}</div>`);if(Date.now()<end)+x==r?ok++:e++}})();try{await Promise.race([loop,wait(6e4,id)])}finally{clearInterval(tk)}return{v:ok,e}}};
+const HOW={digits:'ترى 3 · 8 · 1 فتكتب 183. يزيد الطول مع كل إجابة صحيحة، وينتهي بخطأين متتاليين.',corsi:'تضيء المربعات واحدًا بعد الآخر، ثم تضغطها بنفس الترتيب.',stroop:'كلمة «أحمر» مكتوبة بالأزرق؟ الجواب: أزرق. 20 كلمة.',nback:'يظهر حرف كل ثانيتين. مثال: ب · ر · ب، اضغط «مطابق» عند الباء الثانية.',gng:'30 محاولة. النتيجة هي سرعتك، ويضاف 50 مللي ثانية لكل خطأ.',math:'جمع وطرح وضرب، بدون ورقة.'};
+const show=id=>{for(const m of document.querySelectorAll('main'))m.hidden=m.id!=id;document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};
+const fmt=(k,v)=>num(v)+(k=='nback'?'%':' '+G[k].u);
+const best=k=>{const v=rows.filter(r=>r.k==k).map(r=>num(r.v));return v.length?(G[k].hi?Math.max:Math.min)(...v):null};
+const open=k=>{run++;cur=k;show('play');$('pN').textContent=G[k].n;say('');st.innerHTML=`<p style="font-size:18px">${HOW[k]}</p><button class="go" id="pG">ابدأ</button>`;$('pG').onclick=()=>play(k)};
+const play=async k=>{const id=++run;try{st.innerHTML='<h2>استعد</h2>';await wait(900,id);const r=await PLAY[k](id);if(id!=run)return;const old=best(k),rec=old==null||(G[k].hi?r.v>old:r.v<old);add(k,r.v,r.e!=null?{e:r.e}:{});say('');
+ st.innerHTML=`<div><div class="big">${r.v}${k=='nback'?'%':''}</div>${k=='nback'?'دقة المطابقة':G[k].u}</div><p>${r.e!=null?'الأخطاء: '+r.e+'. ':''}${old==null?'هذه نقطة بدايتك.':rec?'أفضل نتيجة لك. السابقة '+old+'.':'أفضل نتيجة لك '+old+'.'}</p><div class="row"><button class="go" id="pA">مرة ثانية</button><button class="alt" id="pB">التمارين</button></div>`;$('pA').onclick=()=>play(k);$('pB').onclick=leave}catch(e){if(e)console.error(e)}};
+const leave=()=>{run++;route()};$('pX').onclick=leave;
+const CH=['قبل أول سؤال للذكاء الاصطناعي اليوم، اكتب جوابك أنت في سطرين.','احسب مجموع مشترياتك اليوم ذهنيًا قبل ما تشوف الفاتورة.','روح مكانًا تعرفه بدون خرائط.','احفظ رقم جوال شخص قريب منك، واكتبه من ذاكرتك آخر اليوم.','اكتب رسالة كاملة بنفسك، وبعدها فقط اطلب تصحيحها.','اقرأ مقالًا كاملًا، أغلقه، واكتب منه ثلاث نقاط من ذاكرتك.','واجهتك مشكلة؟ حاول 15 دقيقة وحدك قبل ما تسأل.','خمّن رقمًا قبل ما تبحث عنه، وشوف كم كنت قريبًا.','خذ إجابة من الذكاء الاصطناعي ودوّر فيها خطأ أو نقصًا.','اكتب قائمة مشترياتك واتركها في جيبك، واشترِ من ذاكرتك.'];
+
+const VERB=[['قلم : كتابة = مقص : ؟','قص',['ورق','خياط','حديد'],'العلاقة: أداة ووظيفتها.'],['ما معنى «أسهب الكاتب»؟','أطال وفصّل',['اختصر','أخطأ','توقف'],'الإسهاب هو الإطالة.'],['ما عكس «الإيجاز»؟','الإطناب',['البلاغة','الوضوح','الترتيب'],'الإيجاز اختصار، والإطناب إطالة.'],['«دحض الحجة» تعني:','أبطلها',['أيدها','كررها','نقلها'],'الدحض هو الإبطال بالدليل.'],
+['راجع النص ثلاث مرات، ... بقي فيه خطأ.','ومع ذلك',['ولذلك','لأنه','لكي'],'النتيجة عكس المتوقع، فالرابط للاستدراك.'],['الفكرة واضحة للكاتب وغامضة على القارئ، ... يحتاج النص إلى مثال.','لذلك',['مع أن','بينما','إلا أن'],'الجملة الثانية نتيجة للأولى.'],['أي كلمة لا تنتمي للبقية؟','ناشر',['مقالة','رواية','قصة'],'البقية أنواع من النصوص.'],
+['رتّب: (1) فكتب رسالة قصيرة. (2) أراد سالم أن يعتذر. (3) ثم قرأها بصوت عالٍ قبل إرسالها.','الثانية، الأولى، الثالثة',['الأولى، الثانية، الثالثة','الثانية، الثالثة، الأولى','الثالثة، الأولى، الثانية'],'الرغبة ثم الكتابة ثم المراجعة.'],['ما أوجز صياغة لـ«قام الفريق بعمل مراجعة للملفات» بنفس المعنى؟','راجع الفريق الملفات',['تمت مراجعة الملفات','قام الفريق بمراجعة الملفات','الفريق يراجع'],'فعل مباشر يحفظ الفاعل والمفعول والزمن.'],
+['«لم يحضر من المدعوين إلا ثلاثة» تعني:','حضر ثلاثة فقط',['غاب ثلاثة فقط','حضر أكثر من ثلاثة','لم يحضر أحد'],'النفي مع «إلا» يفيد الحصر.'],['ما مشكلة جملة «أخبر خالد ماجدًا أنه نجح»؟','لا نعرف من الذي نجح',['الفعل في زمن خاطئ','لا توجد مشكلة','ينقصها فاعل'],'الضمير قد يعود على خالد أو ماجد.'],['«تمخض الاجتماع عن قرار» تعني:','نتج عنه قرار',['تأجل القرار','رُفض القرار','سبقه قرار'],'تمخض عن الشيء: أسفر عنه.'],
+['ما الفكرة الأساسية؟ «يشتري كثيرون كتبًا لا يقرؤونها، فاقتناء الكتاب يمنح شعور الإنجاز دون جهده.»','الشراء قد يعوض شعوريًا عن القراءة',['الكتب غالية الثمن','القراءة لا تحتاج جهدًا','يجب منع شراء الكتب'],'الجملة الثانية تفسر لماذا يشترون ولا يقرؤون.'],['«يتوجس من التغيير» تعني:','يقلق منه',['يتحمس له','يقوده','يتجاهله'],'التوجس إحساس بالخوف والقلق.']];
+const verbal=x=>({...logic(x),type:'لغة'});
+
+/* test */
+let T=null,tk;const TIME=1200;
+const tBegin=(q,sec,cb)=>{T={i:0,sec,cb,end:Date.now()+sec*1e3,ans:Array(q.length).fill(null),q};$('tIntro').hidden=$('tRes').hidden=true;$('tRun').hidden=false;clearInterval(tk);tk=setInterval(tick,500);tick();tDraw();scrollTo(0,0)};
+const tStart=()=>{const P=shuf(POLY),L=shuf(LOG);tBegin([matrix(1),series(0),matrix(2),spin(P[0]),logic(L[0]),matrix(2),series(1),matrix('r'),logic(L[1]),matrix(3),spin(P[1]),series(2),matrix(3),logic(L[2]),matrix('r'),spin(P[2]),matrix('x'),series(3),logic(L[3]),matrix('x')],TIME)};
+const tick=()=>{const s=Math.max(0,Math.ceil((T.end-Date.now())/1e3));$('tT').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');if(!s)tEnd()};
+const tDraw=()=>{const q=T.q[T.i];$('tN').textContent=`السؤال ${T.i+1} من ${T.q.length}`;$('tD').innerHTML=T.q.map((_,i)=>`<button data-g="${i}" class="${T.ans[i]!=null?'d ':''}${i==T.i?'c':''}" aria-label="السؤال ${i+1}">${i+1}</button>`).join('');$('tQ').innerHTML=q.q+opts(q,i=>T.ans[T.i]===i?'sel':'');$('tP').disabled=!T.i;$('tX').hidden=T.i==T.q.length-1;$('tW').textContent='';T.sure=0};
+$('tQ').onclick=e=>{const b=e.target.closest('[data-i]');if(b){T.ans[T.i]=+b.dataset.i;tDraw()}};$('tD').onclick=e=>{const b=e.target.closest('[data-g]');if(b){T.i=+b.dataset.g;tDraw()}};
+$('tP').onclick=()=>{if(T.i){T.i--;tDraw()}};$('tX').onclick=()=>{if(T.i<T.q.length-1){T.i++;tDraw()}};
+$('tE').onclick=()=>{const n=T.ans.filter(x=>x==null).length;if(n&&!T.sure){T.sure=1;$('tW').textContent=`بقي ${n} بدون إجابة. اضغط «إنهاء» مرة ثانية للتأكيد.`}else tEnd()};$('tGo').onclick=tStart;
+const tEnd=()=>{clearInterval(tk);if(T.cb)return T.cb(T);const ok=T.q.map((q,i)=>T.ans[i]===q.a),v=ok.filter(Boolean).length,p={};T.q.forEach((q,i)=>{(p[q.type]??=[0,0])[1]++;if(ok[i])p[q.type][0]++});const min=Math.max(1,Math.round((TIME-Math.max(0,(T.end-Date.now())/1e3))/60));add('test',v,{m:min});
+ $('tRun').hidden=true;$('tRes').hidden=false;$('tRes').innerHTML=`<h2>نتيجتك في الاستدلال</h2><div class="big">${v} من 20</div><p>الوقت: حوالي ${min} دقيقة. هذه درجة خام وليست IQ.</p>${Object.entries(p).map(([k,[a,b]])=>`<div class="bar"><span>${k}</span><div><i style="width:${a/b*100}%"></i></div><b>${a}/${b}</b></div>`).join('')}<div class="row" style="margin:20px 0"><button class="go" id="tA">اختبار جديد</button><a href="#iq">كيف أعرف رقم IQ؟</a></div><h2>المراجعة</h2>${T.q.map((q,i)=>`<div class="rev"><h3>${i+1}. ${ok[i]?'صحيح':T.ans[i]==null?'بدون إجابة':'خطأ'}</h3>${q.q}${opts(q,j=>j==q.a?'ok':j===T.ans[i]?'no':'')}<p style="margin:auto;text-align:center">${q.why}</p></div>`).join('')}`;$('tA').onclick=tStart;scrollTo(0,0)};
+
+/* general profile */
+const AB={r:'الاستدلال',l:'اللغة',m:'الذاكرة',f:'التركيز',c:'الحساب السريع'},TIP={r:'ألغاز الأنماط وأسئلة المنطق، مع قراءة شرح كل خطأ.',l:'لخّص كل يوم مقالًا في ثلاث جمل من ذاكرتك، وراجع الكلمات التي أخطأت فيها.',m:'«أرقام بالعكس» و«المربعات المضيئة»، ثلاث مرات في الأسبوع.',f:'«لون الحبر» و«قبل خطوتين»، وفترة عمل 25 دقيقة بدون جوال.',c:'احسب الفواتير والنسب ذهنيًا قبل الآلة.'};
+const cl=x=>Math.max(0,Math.min(100,Math.round(x)));
+const gStart=()=>{const P=shuf(POLY),L=shuf(LOG),V=shuf(VERB);tBegin([matrix(1),verbal(V[0]),series(0),verbal(V[1]),matrix(2),logic(L[0]),verbal(V[2]),series(1+R(2)),verbal(V[3]),matrix('r'),verbal(V[4]),spin(P[0]),verbal(V[5]),matrix(3),verbal(V[6]),logic(L[1]),verbal(V[7]),matrix('x')],840,gDrills)};
+const gDrills=async t=>{const id=++run,ok=t.q.map((q,i)=>t.ans[i]===q.a),sc=f=>{const a=ok.filter((_,i)=>f(t.q[i]));return cl(100*a.filter(Boolean).length/a.length)},out={};show('play');
+ try{const ks=['digits','corsi','stroop','math'];for(let i=0;i<4;i++){const k=ks[i];$('pN').textContent=G[k].n;say(`المقياس العام: بقي ${['أربعة تمارين','ثلاثة تمارين','تمرينان','تمرين واحد'][i]}`);st.innerHTML=`<p style="font-size:18px">${HOW[k]}</p><button class="go" id="pG">ابدأ</button>`;await tap('#pG',id);st.innerHTML='<h2>استعد</h2>';await wait(900,id);out[k]=await PLAY[k](id);if(id!=run)return;add(k,out[k].v,out[k].e!=null?{e:out[k].e}:{})}
+ const p={r:sc(q=>q.type!='لغة'),l:sc(q=>q.type=='لغة'),m:cl((cl(out.digits.v/8*100)+cl(out.corsi.v/8*100))/2),f:cl((2400-out.stroop.v)/16-3*out.stroop.e),c:cl(out.math.v*5)};add('gen',cl(Object.values(p).reduce((a,b)=>a+b)/5),{p});location.hash=='#test'?route():location.hash='test';gShow(p,t,ok)}catch(e){if(e)console.error(e)}};
+const gShow=(p,t,ok)=>{const o=Object.entries(p).sort((a,b)=>b[1]-a[1]),w=o.at(-1)[0],prev=rows.filter(r=>r.k=='gen').at(-2);$('tIntro').hidden=$('tRun').hidden=true;$('tRes').hidden=false;
+ $('tRes').innerHTML=`<h2>صورة قدراتك</h2><p>الأعلى عندك اليوم: <b>${AB[o[0][0]]}</b>. الأولى بالتمرين: <b>${AB[w]}</b>.</p>${o.map(([k,v])=>`<div class="bar"><span>${AB[k]}</span><div><i style="width:${v}%"></i></div><b>${v}</b></div>`).join('')}${prev?.p?`<p>مقارنة بالمرة السابقة: ${o.map(([k,v])=>{const d=v-num(prev.p[k]);return AB[k]+' '+(d>0?'زاد '+d:d<0?'نقص '+-d:'ثابت')}).join('، ')}.</p>`:''}<p><b>خطوتك التالية:</b> ${TIP[w]}</p><p class="mut">الدرجة من 100 نسبة إلى سقف وضعته لكل مهمة، وليست ترتيبك بين الناس ولا IQ. لذلك فرق بسيط بين قدرتين لا يعني شيئًا، والمقارنة الأدق هي مع نفسك بعد شهر. السقف: ذاكرة 8 عناصر، 20 مسألة حساب في الدقيقة، و0.8 ثانية لكل كلمة ملونة بدون أخطاء.</p><div class="row" style="margin:20px 0"><button class="go" id="gB">رجوع للاختبارات</button></div><h2>مراجعة الأسئلة</h2>${t.q.map((q,i)=>`<div class="rev"><h3>${i+1}. ${ok[i]?'صحيح':t.ans[i]==null?'بدون إجابة':'خطأ'}</h3>${q.q}${opts(q,j=>j==q.a?'ok':j===t.ans[i]?'no':'')}<p style="margin:auto;text-align:center">${q.why}</p></div>`).join('')}`;$('gB').onclick=()=>{$('tRes').hidden=true;$('tIntro').hidden=false;scrollTo(0,0)};scrollTo(0,0)};
+$('gGo').onclick=gStart;
+
+/* IQ scale */
+const cdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-(z**2)/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+const bell=()=>{const W=$('bell').clientWidth;if(!W)return;const z=(num($('qV').value)-100)/ +$('qS').value,H=190,b=158,x=k=>W/2+k*W/7.4,y=k=>b-128*Math.exp(-(k**2)/2),c=Math.max(-3.5,Math.min(3.5,z)),pts=(a,e)=>{let s='';for(let k=a;k<=e+.001;k+=(e-a)/60||1)s+=`L${x(k)} ${y(k)}`;return s};
+ $('bell').setAttribute('viewBox',`0 0 ${W} ${H}`);$('bell').innerHTML=`<path d="M${x(-3.6)} ${b}${pts(-3.6,3.6)}L${x(3.6)} ${b}z" fill="#fff" fill-opacity=".22"/><path d="M${x(-3.6)} ${b}${pts(-3.6,c)}L${x(c)} ${b}z" fill="#ffc933"/><path d="M${x(c)} ${b}V14" stroke="#fff" stroke-width="3"/>${[-3,-2,-1,0,1,2,3].map(k=>`<text x="${x(k)}" y="180" fill="#fff" font-size="14" text-anchor="middle">${100+k*$('qS').value}</text>`).join('')}`;
+ const p=cdf(z),pc=p*100,up=1/(1-p);$('qO').textContent=`أعلى من حوالي ${pc>99.9?'99.9':pc<.1?'0.1':pc>99||pc<1?pc.toFixed(1):Math.round(pc)}% من الناس${z>=1?`، أي واحد من كل ${up>1e4?'أكثر من 10000':Math.round(up)}`:''}.${$('qS').value!='15'?` تعادل ${Math.round(100+15*z)} على مقياس وكسلر.`:''}`};
+$('qV').oninput=$('qS').onchange=bell;const ro=new ResizeObserver(bell);ro.observe($('bell'));
+const SRC=['تحدي منسا','وكسلر عند أخصائي','اختبار آخر'];
+$('sB').onclick=()=>{const v=num($('qV').value);if(v<40||v>200){$('sM').textContent='اكتب درجة بين 40 و200.';return}add('iq',v,{sd:+$('qS').value,src:+$('sK').value});$('sM').textContent=`انحفظت الدرجة ${v} في سجلك.`};
+
+/* views */
+function draw(){const n=dayN(),ks=Object.keys(G),A=[0,1,2].map(g=>ks.filter(k=>G[k].g==g)[(n+g)%2]),td=today(),card=k=>{const d=rows.some(r=>r.k==k&&day(r.t)==td),b=best(k);return`<button data-x="${k}"><b>${G[k].n}</b><i>${d?'✓ تم':['ذاكرة','تركيز','نباهة'][G[k].g]}</i><span>${G[k].d}</span>${b!=null?`<span>أفضل نتيجة: ${fmt(k,b)}</span>`:''}</button>`};
+ $('exA').innerHTML=A.map(card).join('');$('exB').innerHTML=ks.filter(k=>!A.includes(k)).map(card).join('');
+ $('chT').textContent=CH[n%CH.length];const c=rows.some(r=>r.k=='ch'&&day(r.t)==td);$('chB').textContent=c?'✓ سويته اليوم':'سويته';$('chB').disabled=c;
+ const ts=rows.filter(r=>r.k=='test');$('tLast').textContent=ts.length?`آخر نتيجة: ${num(ts.at(-1).v)} من 20.`:'';
+ const gs=rows.filter(r=>r.k=='gen'&&r.p);$('gLast').textContent=gs.length?'آخر نتيجة: '+Object.keys(AB).map(k=>AB[k]+' '+num(gs.at(-1).p[k])).join('، ')+'.':'';
+ const set=new Set(rows.map(r=>day(r.t)));$('lD').innerHTML=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return`<i class="${set.has(day(d))?'y':''}"></i>`}).join('');
+ let sk=0;{const d=new Date();if(!set.has(day(d)))d.setDate(d.getDate()-1);while(set.has(day(d))){sk++;d.setDate(d.getDate()-1)}}
+ $('lS').textContent=rows.length?`أيام متتالية: ${sk}. المربعات آخر 14 يومًا، واليوم أقصى اليسار.`:'سوِّ أول تمرين، وبيظهر تقدمك هنا لكل مهارة.';
+ $('lG').innerHTML=[...ks,'test'].map(k=>{const v=rows.filter(r=>r.k==k).map(r=>num(r.v)).slice(-20);if(!v.length)return'';const lo=Math.min(...v),hi=Math.max(...v),X=i=>v.length<2?150:290-i*280/(v.length-1),Y=a=>hi==lo?38:66-(a-lo)/(hi-lo)*56;return`<article><h3>${k=='test'?'اختبار الاستدلال':G[k].n}</h3><p style="margin:0">آخر نتيجة ${k=='test'?v.at(-1)+' من 20':fmt(k,v.at(-1))} · ${k=='test'?'الأفضل '+hi:'الأفضل '+best(k)}</p><svg viewBox="0 0 300 76" aria-hidden="true"><polyline points="${v.map((a,i)=>X(i)+','+Y(a)).join(' ')}" fill="none" stroke="var(--key)" stroke-width="3"/>${v.map((a,i)=>`<circle cx="${X(i)}" cy="${Y(a)}" r="4" fill="var(--key)"/>`).join('')}</svg><span class="mut">${k=='test'||G[k].hi?'كلما ارتفع الخط كان أفضل':'كلما نزل الخط كان أفضل'}، والأحدث يسارًا</span></article>`}).join('');
+ const nm=r=>r.k=='gen'?'المقياس العام: '+Object.keys(AB).map(k=>AB[k]+' '+num(r.p?.[k])).join('، '):r.k=='iq'?`IQ ${num(r.v)} · ${SRC[r.src]||SRC[2]} (انحراف ${num(r.sd)})`:r.k=='ch'?'تحدي بدون ذكاء اصطناعي':r.k=='test'?`اختبار الاستدلال: ${num(r.v)} من 20`:G[r.k]?`${G[r.k].n}: ${fmt(r.k,r.v)}`:'نتيجة';
+ const l=rows.map((r,i)=>[r,i]).slice(-25).reverse();$('lL').innerHTML=l.length?l.map(([r,i])=>`<li><span>${nm(r)} <span class="mut">${new Date(num(r.t)).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'short'})}</span></span><button data-del="${i}">حذف</button></li>`).join(''):'<li>لا توجد نتائج بعد.</li>'}
+for(const i of['exA','exB'])$(i).onclick=e=>{const b=e.target.closest('[data-x]');if(b)open(b.dataset.x)};
+$('chB').onclick=()=>add('ch',1);
+$('lL').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;gone=rows.splice(+b.dataset.del,1)[0];keep();draw();$('undo').hidden=false;if(db)db.doc('data/users/'+uid+'/'+gone.id).delete().catch(()=>{})};
+$('undo').onclick=()=>{if(gone){delete gone.s;rows.push(gone);rows.sort((a,b)=>a.t-b.t);keep();push(gone);gone=null;draw()}$('undo').hidden=true};
+function route(){run++;const h=location.hash.slice(1);show(['train','test','log','iq'].includes(h)?h:'train');bell()}
+document.querySelector('nav').onclick=e=>{const a=e.target.closest('a');if(a&&a.hash==location.hash){e.preventDefault();route()}};
+$('bkO').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows)],{type:'application/json'}));a.download='midan-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
+$('bkI').onclick=()=>$('bkF').click();
+$('bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d))throw 0;const has=new Set(rows.map(x=>x.id)),n=d.filter(x=>x&&typeof x.id=='string'&&typeof x.k=='string'&&Number.isFinite(x.t)&&!has.has(x.id));rows=[...rows,...n].sort((a,b)=>a.t-b.t);keep();draw();$('bkM').textContent='أضيفت '+n.length+' نتيجة.'}catch{$('bkM').textContent='الملف غير صالح. اختر ملف النسخة الذي نزّلته من هنا.'}};
+if('serviceWorker'in navigator&&location.protocol!='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('hashchange',route);warm();draw();route();sync();
+}</script></body></html>
